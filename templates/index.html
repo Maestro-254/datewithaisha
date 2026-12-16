@@ -189,9 +189,9 @@
 /* ==========================================================
    EDIT THIS PART  (names, WhatsApp number, and your choices)
    ========================================================== */
-const HER_NAME   = "AISHA";            // e.g. "Amina"  (leave "" to skip)
-const MY_NAME    = "MAESTRO";            // e.g. "Brian"
-const MY_WHATSAPP = "254707797640";           // digits only with country code, e.g. "2547XXXXXXXX". Leave "" to let her pick the chat.
+const HER_NAME   = "AISHA";       // her name, shown in the greeting
+const MY_NAME    = "MAESTRO";     // your name, used in the message she sends back
+const MY_WHATSAPP = "254707797640"; // digits only with country code. Leave "" to let her pick the chat.
 
 const TIMES = ["1:00 PM", "5:00 PM", "6:30 PM", "7:00 PM", "8:00 PM", "9:00 PM"];
 
@@ -221,7 +221,7 @@ const state = { date: "", dateLabel: "", time: "", place: "", dress: "" };
 let step = 0; // 0 = intro, 1 = date, 2 = time, 3 = place, 4 = dress, 5 = done
 
 const card = document.getElementById("card");
-const hi = HER_NAME ? ", " + HER_NAME : "AISHA";
+const hi = HER_NAME ? ", " + HER_NAME : "";
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -383,13 +383,13 @@ function screenDress() {
 }
 
 function message() {
-  return `Yes${hi}! I'd love to go on a date with you 💖\n` +
-         `Day: ${state.dateLabel}\nTime: ${state.time}\nPlace: ${state.place}\nDress code: ${state.dress}` +
-         (HER_NAME && MY_NAME ? "AISHA" : "MAESTRO");
+  const you = MY_NAME ? ", " + MY_NAME : "";
+  return `Yes${you}! I'd love to go on a date with you 💖\n` +
+         `Day: ${state.dateLabel}\nTime: ${state.time}\nPlace: ${state.place}\nDress code: ${state.dress}`;
 }
 
 function screenDone() {
-  const wa = "https://wa.me/254707797640" + MY_WHATSAPP + "?text=" + encodeURIComponent(message());
+  const wa = "https://wa.me/" + MY_WHATSAPP + "?text=" + encodeURIComponent(message());
   const note = el("p", { class: "note", hidden: "hidden" });
   const box = el("textarea", { class: "copybox", readonly: "readonly", hidden: "hidden", "aria-label": "Your answer" });
 
