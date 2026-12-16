@@ -1,10 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date Night Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ========= COLOURS & FONTS (change these to restyle everything) ========= */
+  :root {
+    --bg1: #FFE3EE;
+    --bg2: #FFF4D9;
+    --card: #FFFFFF;
+    --ink: #4A1D3F;
+    --muted: #8A5B7D;
+    --pink: #FF4F8B;
+    --pink-dark: #E8326F;
+    --pink-soft: #FFD3E3;
+    --sun: #FFD36B;
+    --mint: #BDF0DC;
+    --font-display: "Fredoka", "Trebuchet MS", sans-serif;
+    --font-body: "Nunito", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========= FLOATING HEARTS BACKGROUND ========= */
+  .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .hearts span {
+    position: absolute;
+    bottom: -60px;
+    color: var(--pink);
+    opacity: .0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+    10%  { opacity: .35; }
+    90%  { opacity: .25; }
+    100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+  }
+
+  /* ========= THE CARD ========= */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border-radius: 32px;
+    padding: 28px 22px 26px;
+    box-shadow: 0 20px 50px rgba(255, 79, 139, .25), 0 4px 0 var(--pink-soft);
+  }
+
+  .progress { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+  .progress i {
+    font-style: normal; font-size: 22px; line-height: 1;
+    color: var(--pink-soft);
+    transition: color .3s, transform .3s;
+  }
+  .progress i.on   { color: var(--pink); }
+  .progress i.now  { color: var(--pink); transform: scale(1.3); }
+
+  .big-emoji { font-size: 64px; text-align: center; line-height: 1; margin: 6px 0 10px; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg);} 50% { transform: translateY(-8px) rotate(4deg);} }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    text-align: center;
+    margin: 0 0 8px;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 700; }
+  h1 .pop { color: var(--pink); }
+  h2 { font-size: clamp(1.6rem, 6vw, 2.1rem); font-weight: 600; }
+
+  .sub { text-align: center; color: var(--muted); font-weight: 700; margin: 0 0 20px; }
+
+  /* ========= OPTION BUTTONS ========= */
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .grid.one { grid-template-columns: 1fr; }
+  @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+
+  .opt {
+    font: inherit; color: var(--ink);
+    background: #FFF8FB;
+    border: 3px solid var(--pink-soft);
+    border-radius: 20px;
+    padding: 12px 12px;
+    min-height: 58px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform .15s, border-color .15s, background-color .15s;
+    min-width: 0;
+  }
+  .opt b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+  .opt small { display: block; color: var(--muted); font-weight: 700; font-size: .82rem; margin-top: 2px; }
+  .opt:hover { transform: translateY(-3px) rotate(-1deg); border-color: var(--pink); }
+  .opt:active { transform: scale(.97); }
+  .opt:focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
+  .opt.picked { background: var(--pink); border-color: var(--pink-dark); color: #fff; transform: scale(1.03); }
+  .opt.picked small { color: #fff; opacity: .9; }
+
+  .text-in {
+    width: 100%; font: inherit; color: var(--ink);
+    border: 3px dashed var(--pink-soft); border-radius: 18px;
+    padding: 12px 14px; margin-top: 12px; background: #fff;
+  }
+  .text-in:focus-visible { outline: 4px solid var(--sun); border-style: solid; border-color: var(--pink); }
+  .field-label { display: block; margin-top: 14px; font-weight: 800; color: var(--muted); font-size: .9rem; }
+
+  /* ========= NAVIGATION BUTTONS ========= */
+  .nav { display: flex; gap: 10px; margin-top: 22px; }
+  .btn {
+    font: inherit; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem;
+    border: 0; border-radius: 999px; cursor: pointer;
+    padding: 14px 26px; min-height: 52px;
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    text-decoration: none; text-align: center;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn.main {
+    flex: 1; background: var(--pink); color: #fff;
+    box-shadow: 0 5px 0 var(--pink-dark);
+  }
+  .btn.main:hover { transform: translateY(-2px); }
+  .btn.main:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-dark); }
+  .btn.soft { background: var(--pink-soft); color: var(--pink-dark); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+
+  .intro-buttons { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px; position: relative; min-height: 130px; }
+  .btn.yes { width: 100%; font-size: 1.5rem; padding: 18px; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1);} 50% { transform: scale(1.04);} }
+  .dodge { transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+
+  /* ========= SUMMARY ========= */
+  .summary { background: #FFF8FB; border-radius: 22px; padding: 6px 16px; margin: 6px 0 16px; border: 3px dashed var(--pink-soft); }
+  .summary div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 11px 0; border-top: 2px dotted var(--pink-soft); }
+  .summary div:first-child { border-top: 0; }
+  .summary dt { color: var(--muted); font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+  .summary dd { margin: 0; font-weight: 800; font-family: var(--font-display); font-size: 1.1rem; overflow-wrap: anywhere; }
+  .summary { margin-bottom: 16px; }
+  dl.summary { margin-top: 6px; }
+
+  .stack { display: grid; gap: 10px; }
+  .note { text-align: center; color: var(--muted); font-weight: 700; font-size: .9rem; margin: 10px 0 0; }
+  textarea.copybox { width: 100%; font: inherit; border-radius: 14px; border: 2px solid var(--pink-soft); padding: 10px; min-height: 100px; }
+
+  /* ========= CONFETTI ========= */
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti span { position: absolute; top: -30px; font-size: 24px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  .screen { animation: slideIn .35s ease-out; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
 </head>
+
 <body>
-$END$
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<main class="card" id="card"></main>
+
+<script>
+/* ==========================================================
+   EDIT THIS PART  (names, WhatsApp number, and your choices)
+   ========================================================== */
+const HER_NAME   = "AISHA";            // e.g. "Amina"  (leave "" to skip)
+const MY_NAME    = "MAESTRO";            // e.g. "Brian"
+const MY_WHATSAPP = "254707797640";           // digits only with country code, e.g. "2547XXXXXXXX". Leave "" to let her pick the chat.
+
+const TIMES = ["1:00 PM", "5:00 PM", "6:30 PM", "7:00 PM", "8:00 PM", "9:00 PM"];
+
+// Put real restaurant names here when you know them, e.g. { emoji:"🍝", name:"Your Restaurant", note:"Italian" }
+const PLACES = [
+  { emoji: "🕯️", name: "Candlelit Italian",   note: "Pasta, wine, soft lights" },
+  { emoji: "🍣", name: "Sushi and sake",      note: "Cute little plates" },
+  { emoji: "🍖", name: "Nyama choma night",   note: "Grilled, relaxed, fun" },
+  { emoji: "🌆", name: "Rooftop dinner",      note: "City lights, cocktails" },
+  { emoji: "🦐", name: "Seafood night",       note: "Fresh and slow" },
+  { emoji: "🍰", name: "Dessert and coffee",  note: "Short, sweet, no rush" },
+  { emoji: "🎁", name: "Surprise me",         note: "You trust me!" },
+];
+
+const DRESS = [
+  { emoji: "👖", name: "Smart casual",       note: "Nice jeans, a good top" },
+  { emoji: "👗", name: "Dressed up",         note: "Best dress or a suit" },
+  { emoji: "🖤", name: "All black",          note: "Matching in black" },
+  { emoji: "🧸", name: "Cozy and comfy",     note: "Soft layers, sneakers ok" },
+  { emoji: "❤️", name: "Wear something red", note: "Any shade, any piece" },
+];
+
+/* ==========================================================
+   THE CODE BELOW MAKES IT WORK
+   ========================================================== */
+const state = { date: "", dateLabel: "", time: "", place: "", dress: "" };
+let step = 0; // 0 = intro, 1 = date, 2 = time, 3 = place, 4 = dress, 5 = done
+
+const card = document.getElementById("card");
+const hi = HER_NAME ? ", " + HER_NAME : "AISHA";
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === "class") n.className = attrs[k];
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => n.append(c));
+  return n;
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function niceDate(d) {
+  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+function shortDate(d) {
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+const HOLIDAYS = { "12-24": "Christmas Eve", "12-25": "Christmas Day", "12-26": "Boxing Day",
+                   "12-31": "New Year's Eve", "01-01": "New Year's Day", "02-14": "Valentine's Day" };
+
+function progress() {
+  const wrap = el("div", { class: "progress", "aria-hidden": "true" });
+  for (let i = 1; i <= 4; i++) {
+    wrap.append(el("i", { class: i < step ? "on" : i === step ? "now" : "" }, "♥"));
+  }
+  return wrap;
+}
+
+function navRow(canNext, nextLabel) {
+  return el("div", { class: "nav" },
+    el("button", { class: "btn soft", type: "button", onclick: () => go(step - 1) }, "Back"),
+    el("button", { class: "btn main", id: "nextBtn", type: "button", disabled: canNext ? null : "disabled",
+                   onclick: () => go(step + 1) }, nextLabel || "Next ♥")
+  );
+}
+function refreshNext() {
+  const ok = { 1: state.date, 2: state.time, 3: state.place, 4: state.dress }[step];
+  const b = document.getElementById("nextBtn");
+  if (b) { if (ok) b.removeAttribute("disabled"); else b.setAttribute("disabled", "disabled"); }
+}
+
+function optionButtons(list, key, current, onPick, withNotes) {
+  const grid = el("div", { class: "grid" + (withNotes ? " one" : "") });
+  list.forEach(item => {
+    const label = typeof item === "string" ? item : item.name;
+    const b = el("button", { class: "opt" + (current === label ? " picked" : ""), type: "button" },
+      el("b", {}, (item.emoji ? item.emoji + " " : "") + label),
+      item.note ? el("small", {}, item.note) : ""
+    );
+    b.addEventListener("click", () => {
+      onPick(label);
+      grid.querySelectorAll(".opt").forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked");
+      refreshNext();
+    });
+    grid.append(b);
+  });
+  return grid;
+}
+
+/* ---------- screens ---------- */
+function screenIntro() {
+  const yes = el("button", { class: "btn main yes", type: "button", onclick: () => go(1) }, "Yes, I'm in! 💖");
+  const maybe = el("button", { class: "btn soft dodge", type: "button" }, "Let me think...");
+  let tries = 0;
+  const run = () => {
+    tries++;
+    if (tries > 5) { maybe.textContent = "Okay okay, YES 😄"; maybe.style.transform = "none"; maybe.onclick = () => go(1); return; }
+    const x = (Math.random() * 160 - 80).toFixed(0);
+    const y = (Math.random() * 60 - 20).toFixed(0);
+    maybe.style.transform = `translate(${x}px, ${y}px) rotate(${(Math.random()*16-8).toFixed(0)}deg)`;
+  };
+  maybe.addEventListener("pointerenter", run);
+  maybe.addEventListener("click", run);
+
+  return el("div", { class: "screen" },
+    el("div", { class: "big-emoji" }, "💌"),
+    el("h1", {}, "Hey", hi ? el("span", { class: "pop" }, hi) : "", "!", el("br"), "Will you go on a ", el("span", { class: "pop" }, "date"), " with me?"),
+    el("p", { class: "sub" }, "You choose everything. I'll make it magical."),
+    el("div", { class: "intro-buttons" }, yes, maybe)
+  );
+}
+
+function screenDate() {
+  const grid = el("div", { class: "grid" });
+  const start = new Date(); start.setHours(12, 0, 0, 0);
+  for (let k = 1; k <= 14; k++) {
+    const d = new Date(start); d.setDate(start.getDate() + k);
+    const hol = HOLIDAYS[pad(d.getMonth() + 1) + "-" + pad(d.getDate())];
+    const b = el("button", { class: "opt" + (state.date === iso(d) ? " picked" : ""), type: "button" },
+      el("b", {}, shortDate(d)), hol ? el("small", {}, hol) : "");
+    b.addEventListener("click", () => {
+      state.date = iso(d); state.dateLabel = niceDate(d);
+      document.getElementById("customDate").value = "";
+      grid.querySelectorAll(".opt").forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked"); refreshNext();
+    });
+    grid.append(b);
+  }
+  const custom = el("input", { class: "text-in", id: "customDate", type: "date", "aria-label": "Pick another day" });
+  custom.min = iso(new Date(start.getTime() + 86400000));
+  custom.addEventListener("change", () => {
+    if (!custom.value) return;
+    const [y, m, d] = custom.value.split("-").map(Number);
+    state.date = custom.value; state.dateLabel = niceDate(new Date(y, m - 1, d, 12));
+    grid.querySelectorAll(".opt").forEach(x => x.classList.remove("picked"));
+    refreshNext();
+  });
+
+  return el("div", { class: "screen" }, progress(),
+    el("div", { class: "big-emoji" }, "📅"),
+    el("h2", {}, "Which day works for you?"),
+    el("p", { class: "sub" }, "Pick my favourite day to see you."),
+    grid,
+    el("label", { class: "field-label", for: "customDate" }, "Or choose any other day:"), custom,
+    navRow(!!state.date)
+  );
+}
+
+function screenTime() {
+  return el("div", { class: "screen" }, progress(),
+    el("div", { class: "big-emoji" }, "⏰"),
+    el("h2", {}, "What time should I pick you up?"),
+    el("p", { class: "sub" }, "I'll be on time. Promise."),
+    optionButtons(TIMES, "time", state.time, v => state.time = v),
+    navRow(!!state.time)
+  );
+}
+
+function screenPlace() {
+  const custom = el("input", { class: "text-in", id: "customPlace", type: "text", placeholder: "Type a restaurant name", autocomplete: "off" });
+  const grid = optionButtons(PLACES, "place", state.place, v => { state.place = v; custom.value = ""; }, true);
+  custom.addEventListener("input", () => {
+    const v = custom.value.trim();
+    if (v) grid.querySelectorAll(".opt").forEach(x => x.classList.remove("picked"));
+    state.place = v; refreshNext();
+  });
+  return el("div", { class: "screen" }, progress(),
+    el("div", { class: "big-emoji" }, "🍽️"),
+    el("h2", {}, "Where shall we eat?"),
+    el("p", { class: "sub" }, "Pick the mood. I'll book the table."),
+    grid,
+    el("label", { class: "field-label", for: "customPlace" }, "Somewhere special in mind?"), custom,
+    navRow(!!state.place)
+  );
+}
+
+function screenDress() {
+  return el("div", { class: "screen" }, progress(),
+    el("div", { class: "big-emoji" }, "👗"),
+    el("h2", {}, "What are we wearing?"),
+    el("p", { class: "sub" }, "Pick the vibe for the night."),
+    optionButtons(DRESS, "dress", state.dress, v => state.dress = v, true),
+    navRow(!!state.dress, "Lock it in 💘")
+  );
+}
+
+function message() {
+  return `Yes${hi}! I'd love to go on a date with you 💖\n` +
+         `Day: ${state.dateLabel}\nTime: ${state.time}\nPlace: ${state.place}\nDress code: ${state.dress}` +
+         (HER_NAME && MY_NAME ? "AISHA" : "MAESTRO");
+}
+
+function screenDone() {
+  const wa = "https://wa.me/254707797640" + MY_WHATSAPP + "?text=" + encodeURIComponent(message());
+  const note = el("p", { class: "note", hidden: "hidden" });
+  const box = el("textarea", { class: "copybox", readonly: "readonly", hidden: "hidden", "aria-label": "Your answer" });
+
+  const copy = el("button", { class: "btn soft", type: "button" }, "Copy my answer");
+  copy.addEventListener("click", () => {
+    const text = message();
+    const fallback = () => { box.value = text; box.hidden = false; box.focus(); box.select(); note.hidden = false; note.textContent = "Copy this text and send it to me."; };
+    try {
+      navigator.clipboard.writeText(text).then(() => { note.hidden = false; note.textContent = "Copied! Now paste it in a message to me 💕"; }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  setTimeout(confetti, 150);
+
+  return el("div", { class: "screen" },
+    el("div", { class: "big-emoji" }, "🎉"),
+    el("h1", {}, "It's a ", el("span", { class: "pop" }, "date"), "!"),
+    el("p", { class: "sub" }, "I can't wait to see you."),
+    el("dl", { class: "summary" },
+      el("div", {}, el("dt", {}, "Day"),   el("dd", {}, state.dateLabel)),
+      el("div", {}, el("dt", {}, "Time"),  el("dd", {}, state.time)),
+      el("div", {}, el("dt", {}, "Place"), el("dd", {}, state.place)),
+      el("div", {}, el("dt", {}, "Dress"), el("dd", {}, state.dress))
+    ),
+    el("div", { class: "stack" },
+      el("a", { class: "btn main", href: wa, target: "_blank", rel: "noopener" }, "Send it to me on WhatsApp 💬"),
+      copy,
+      el("button", { class: "btn soft", type: "button", onclick: () => go(1) }, "Change something")
+    ),
+    note, box
+  );
+}
+
+/* ---------- router ---------- */
+function go(n) {
+  step = Math.max(0, Math.min(5, n));
+  const screens = [screenIntro, screenDate, screenTime, screenPlace, screenDress, screenDone];
+  card.replaceChildren(screens[step]());
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- decorations ---------- */
+function confetti() {
+  const layer = el("div", { class: "confetti", "aria-hidden": "true" });
+  const bits = ["💖", "💕", "✨", "🌸", "💗", "🎈", "💘"];
+  for (let i = 0; i < 40; i++) {
+    const s = el("span", {}, bits[i % bits.length]);
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+    s.style.animationDelay = (Math.random() * 1.2) + "s";
+    s.style.fontSize = (18 + Math.random() * 22) + "px";
+    layer.append(s);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 7000);
+}
+
+(function backgroundHearts() {
+  const wrap = document.getElementById("hearts");
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.textContent = "♥";
+    s.style.left = (Math.random() * 100) + "vw";
+    s.style.fontSize = (16 + Math.random() * 34) + "px";
+    s.style.animationDuration = (9 + Math.random() * 10) + "s";
+    s.style.animationDelay = (-Math.random() * 14) + "s";
+    wrap.append(s);
+  }
+})();
+
+go(0);
+</script>
 </body>
 </html>
